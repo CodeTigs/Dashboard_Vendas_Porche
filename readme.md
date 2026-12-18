@@ -20,19 +20,54 @@ O projeto é dividido em duas frentes complementares:
 
    * Incorpora os **100 registros tratados** com filtros globais reativos, KPIs executivos, gráficos sincronizados, painel de **Raio-X por Cidade**, tabela pesquisável/ordenável e exportação de CSV filtrado.
 
-## 🕒 Linha do Tempo do Projeto
+## Linha do Tempo do Projeto
 
-Abaixo está o registro cronológico de todas as etapas e alterações realizadas desde a planilha bruta inicial até a dashboard final:
+### 1. Diagnóstico da Base Bruta (`Porche_database.xlsx`)
+- Análise inicial dos 100 registros e 12 colunas originais (`sale_id`, `sale_date`, `customer_name`, `porsche_model`, `model_year`, `sale_price`, `vehicle_mileage`, `payment_method`, `city`, `state`, `salesperson`, `delivery_status`).
+- Mapeamento das inconsistências nos dados:
+  - **Datas inválidas e mistas:** `2024-02-30`, `April 31st, 2024`, `2024/15/07`, `08/19/24`, `Dec 25th 2024`.
+  - **Anos-modelo fora do padrão:** valores por extenso (`twenty twenty four`, `two thousand twenty one`) e com separadores (`20-23`, `20 24`).
+  - **Preços heterogêneos:** `$79,500.00`, `235000 USD`, `USD 112.750`, `$121k`, `eighty two thousand USD`.
+  - **Quilometragens mistas:** unidades em milhas e quilômetros (`KM 18,900`, `KM 10,900`), textos (`zero miles`, `new`, `twelve thousand miles`) e números puros sem unidade (`28`, `11`, `9.5`).
+  - **Categorias inconsistentes:** métodos de pagamento (`Credit card`, `bank-transfer`, `WireTransfer`), cidades/estados (`ma`, `Washington`, `california`) e status de entrega (`delivered!!!`, `DELIVERD`, `in-transit`).
 
-| Etapa | Fase | Artefato Principal | Alterações e Entregas | 
-| ----- | ----- | ----- | ----- | 
-| **01** | **Ingestão e Diagnóstico** | `Porche_database.xlsx` + `Schema.md` | Leitura da base bruta com **100 registros** e **12 colunas** contendo ruídos (datas inválidas no calendário, anos por extenso/hifenizados, preços com `k`/texto/formatos US e europeu, quilometragem em `KM`/milhas/`new`, erros de digitação como `DELIVERD` e nomes de cidades/estados fora do padrão). | 
-| **02** | **Criação do Agente de Sanitização** | `porsche_sanitizer_agent.py` | Desenvolvimento da classe `PorscheSanitizerAgent` com parser dinâmico do `Schema.md`, conversão de numerais por extenso, conversão de `KM` para milhas (`1 km = 0.621371 mi`), padronização USPS de estados e validação rigorosa de datas ISO (`YYYY-MM-DD` ou `INVALID`). | 
-| **03** | **Execução e Auditoria de Qualidade** | `Porche_database_tratado.xlsx` | Geração da planilha tratada com **21 colunas** (12 originais + 9 `*Sanitized`) e criação da aba `Quality_Report`. Todos os **7 Quality Checks** passaram (`PASS`). Foram identificadas **24 datas inválidas** (marcadas como `INVALID`) e **4 quilometragens numéricas sem unidade** (`sale_id` 9, 16, 40 e 90) registradas como alerta de auditoria. | 
-| **04** | **Refinamento do Agente (v2)** | `porsche_sanitizer_agent_2.py` / `Porche_database_tratado_2.xlsx` | Ajuste de regex de fronteira de palavra (`(?<![a-z])...(?![a-z])`) em `sanitize_price` e `sanitize_mileage` e melhoria no detalhamento do log de quilometragem na aba de qualidade (`válidos`, `INVALID` e `erros`). | 
-| **05** | **Dashboard Analítica Interativa** | `porsche_dashboard.html` | Construção da interface executiva *single-file* baseada na base tratada (`Porche_database_tratado_3.xlsx`) e inspirada na Porsche Brasil. Implementação de filtros globais (Modelo, Ano-Modelo, Cidade, Método de Pagamento), 5 KPIs, gráfico de modelos por cidade (Volume/Receita e Linha/Modelo Exato), análise de ano-modelo por período (`2024–2027`, Datas Válidas/Inválidas), 4 cards de insights automáticos, Raio-X por cidade, mix de pagamento, tabela ordenável e exportação CSV. | 
-| **06** | **Documentação para GitHub** | `README.md` | Consolidação da documentação técnica, instruções de uso, resumo de qualidade e linha do tempo completa para publicação no repositório. | 
+![Base bruta antes da sanitização](assets/01-base-bruta.png)
 
+---
+
+### 2. Desenvolvimento do Agente de Sanitização (`porsche_sanitizer_agent.py`)
+- Leitura dinâmica das regras definidas em `Schema.md` (colunas obrigatórias, modelos canônicos, faixa válida de ano-modelo e rótulos controlados).
+- Implementação de sanitizadores determinísticos por coluna, incluindo:
+  - Validação de calendário e conversão para ISO `YYYY-MM-DD` (ou `INVALID`).
+  - Conversão de `KM` para milhas inteiras (`1 km = 0.621371 mi`).
+  - Padronização de preços para USD numérico com duas casas decimais.
+  - Normalização de estados para siglas USPS de duas letras e cidades em *Title Case*.
+  - Correção de pontuação, capitalização e erros de digitação em status de entrega (ex.: `DELIVERD` → `Delivered`).
+- Execução automática de 7 verificações de qualidade (*Quality Checks*) e geração da aba `Quality_Report`.
+
+---
+
+### 3. Base Tratada e Auditoria (`Porche_database_tratado.xlsx`)
+- Geração da planilha final com todas as colunas sanitizadas (`SaleDateSanitized`, `PorscheModelSanitized`, `ModelYearSanitized`, `SalesPriceSanitized`, `VehicleMileageSanitized`, `PayMethodSanitized`, `CitySanitized`, `StateSanitized`, `DeliveryStatusSanitized`).
+- Destaque visual em vermelho claro para os **24 registros com datas `INVALID`**, garantindo zero valores em branco nas colunas tratadas.
+- Conversão validada dos valores em `KM` para milhas (ex.: `KM 18,900` → `11744` mi) e padronização de preços, modelos, pagamentos, cidades, estados e status.
+
+![Base tratada após execução do agente](prints/assets/02-base-tratada.png)
+
+---
+
+### 4. Dashboard Executiva Interativa (`porsche_dashboard.html`)
+- Construção da dashboard em HTML com identidade visual inspirada no site oficial da Porsche Brasil (preto obsidiana, porcelana e destaques em *Guards Red*).
+- Inclusão de filtros globais reativos (**Modelo/Linha**, **Ano-Modelo**, **Cidade** e **Método de Pagamento**), com botão para limpar filtros e exportação em CSV.
+- KPIs consolidados em tempo real:
+  - **Receita Total:** `$12,827,800.50`
+  - **Veículos Vendidos:** `100 / 100` (`41,0%` entregues)
+  - **Ticket Médio:** `$128,278.01` (mediana `$114,825.00`)
+  - **Modelo Mais Vendido:** `Cayenne Coupe` (4 un. · família líder: `911` com 23 un.)
+  - **Ano-Modelo Líder:** `2024` (29 unidades / `29,0%`)
+- Gráfico interativo de distribuição geográfica por cidade (alternância entre **Por Volume** / **Por Receita** e **Linha Porsche** / **Modelo Exato**) integrado ao ranking interativo de cidades.
+
+![Dashboard final Porsche Sales Intelligence](assets/03-dashboard-final.png)
 ## 📊 Resumo dos Resultados de Qualidade
 
 Todos os **7 critérios de qualidade** definidos em `Schema.md` foram aprovados (`PASS`):
