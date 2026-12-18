@@ -31,7 +31,9 @@ O projeto é dividido em duas frentes complementares:
   - **Quilometragens mistas:** unidades em milhas e quilômetros (`KM 18,900`, `KM 10,900`), textos (`zero miles`, `new`, `twelve thousand miles`) e números puros sem unidade (`28`, `11`, `9.5`).
   - **Categorias inconsistentes:** métodos de pagamento (`Credit card`, `bank-transfer`, `WireTransfer`), cidades/estados (`ma`, `Washington`, `california`) e status de entrega (`delivered!!!`, `DELIVERD`, `in-transit`).
 
-![Base bruta antes da sanitização](assets/01-base-bruta.png)
+![Base bruta antes da sanitização]<img width="1552" height="737" alt="assets01-base-bruta" src="https://github.com/user-attachments/assets/64b1bf91-084d-406f-ac5f-8c538d3be8a6" />
+
+)
 
 ---
 
@@ -52,7 +54,8 @@ O projeto é dividido em duas frentes complementares:
 - Destaque visual em vermelho claro para os **24 registros com datas `INVALID`**, garantindo zero valores em branco nas colunas tratadas.
 - Conversão validada dos valores em `KM` para milhas (ex.: `KM 18,900` → `11744` mi) e padronização de preços, modelos, pagamentos, cidades, estados e status.
 
-![Base tratada após execução do agente](prints/assets/02-base-tratada.png)
+![Base tratada após execução do agente]<img width="1627" height="765" alt="assets02-base-tratada" src="https://github.com/user-attachments/assets/44fc32ca-90b0-4033-ae98-5fea2cf5573a" />
+
 
 ---
 
@@ -67,7 +70,8 @@ O projeto é dividido em duas frentes complementares:
   - **Ano-Modelo Líder:** `2024` (29 unidades / `29,0%`)
 - Gráfico interativo de distribuição geográfica por cidade (alternância entre **Por Volume** / **Por Receita** e **Linha Porsche** / **Modelo Exato**) integrado ao ranking interativo de cidades.
 
-![Dashboard final Porsche Sales Intelligence](assets/03-dashboard-final.png)
+![Dashboard final Porsche Sales Intelligence]<img width="1477" height="911" alt="assets03-dashboard-final" src="https://github.com/user-attachments/assets/03790cbc-830c-4af3-babe-e6c8174561df" />
+
 ## 📊 Resumo dos Resultados de Qualidade
 
 Todos os **7 critérios de qualidade** definidos em `Schema.md` foram aprovados (`PASS`):
